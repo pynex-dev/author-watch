@@ -1,0 +1,68 @@
+# Author Watch Configuration Example
+# ====================================
+# Copy this file to authors.yaml and edit to your needs.
+#
+# Schema:
+#   name: str                  # Display name for notifications
+#   match_names: [str]         # Name variants to match in RSS/HTML content
+#   venues:
+#     - type: rss              # rss | html
+#       url: str               # Feed or page URL
+#
+#       # For html type — optional CSS-selector overrides:
+#       item_selector: str     # CSS selector for article list items
+#       title_selector: str    # CSS selector for title within an item
+#       link_selector: str     # CSS selector for the article link within an item
+#       date_selector: str     # CSS selector for date within an item
+#
+#       # For html type — author link filter (recommended for multi-author pages):
+#       author_link_contains: str
+#         When set, only include items that contain an <a href> with this
+#         substring — useful for pages where each article card links to the
+#         author's profile page.
+
+authors:
+  # Example 1: Author with a Substack (RSS — simplest case)
+  - name: "Jane Author"
+    match_names:
+      - "Jane Author"
+      - "J. Author"
+    venues:
+      - type: rss
+        url: "https://janeauthor.substack.com/feed"
+
+  # Example 2: Author who publishes on a multi-author think tank site
+  # Uses CSS selectors to find article cards, and author_link_contains to
+  # filter out articles by other authors on the same page.
+  - name: "John Expert"
+    match_names:
+      - "John Expert"
+    venues:
+      # Think tank site-wide RSS — matches by author name in content
+      - type: rss
+        url: "https://www.example-thinktank.org/rss.xml"
+      # Author profile page — HTML scrape
+      - type: html
+        url: "https://www.example-thinktank.org/experts/123-john-expert"
+        item_selector: ".research-card"
+        date_selector: ".field-date"
+        author_link_contains: "/123-john-expert"
+
+  # Example 3: Author who publishes across multiple independent venues
+  - name: "Sarah Journalist"
+    match_names:
+      - "Sarah Journalist"
+      - "Sarah J."
+    venues:
+      # Personal blog
+      - type: rss
+        url: "https://sarahjournalist.com/feed"
+      # Magazine author page
+      - type: html
+        url: "https://www.example-magazine.com/author/sarah-journalist"
+        item_selector: "article.post"
+        title_selector: "h2.entry-title"
+        link_selector: "h2.entry-title a"
+      # Medium
+      - type: rss
+        url: "https://medium.com/feed/@sarahjournalist"

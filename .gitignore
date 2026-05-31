@@ -1,0 +1,6 @@
+.env
+state.json
+authors.yaml
+__pycache__/
+*.pyc
+*.log
