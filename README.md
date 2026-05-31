@@ -16,6 +16,7 @@ Most RSS readers let you follow a publication — but not a specific author with
 - **Readwise Reader integration** — articles are automatically saved and tagged by author name
 - **Stateful** — tracks what's been seen so you only hear about genuinely new articles
 - **Dry-run mode** — test your config without sending any notifications
+- **Venue discovery** — search the web to find new publication venues for any author, then interactively add them to your watch list
 
 ---
 
@@ -39,6 +40,47 @@ python watcher.py --dry-run --verbose
 # 5. Run for real
 python watcher.py
 ```
+
+---
+
+## Discovering new venues
+
+Not sure where an author publishes? Run the discovery tool:
+
+```bash
+# Show up to 12 new venues where "Michael Doran" has published in the last year
+python discover.py "Michael Doran"
+
+# Show 20 results, search back 2 years
+python discover.py "Michael Doran" --limit 20 --year 2
+
+# Search then interactively choose which venues to add to authors.yaml
+python discover.py "Michael Doran" --add
+
+# Machine-readable JSON output
+python discover.py "Michael Doran" --json
+```
+
+The tool:
+1. Runs multiple targeted web searches for the author's recent work
+2. Deduplicates results by domain
+3. Probes each new domain for RSS autodiscovery
+4. Shows already-watched venues (marked ✓) and new ones (numbered)
+5. With `--add`: lets you type numbers to select venues, then appends them to `authors.yaml` automatically — using RSS if found, HTML otherwise
+
+**For best results**, add a free search API key to `.env`:
+
+```
+# Serper.dev (2,500 free searches/month) — https://serper.dev
+SERPER_API_KEY=your_key_here
+
+# OR Brave Search API — https://api.search.brave.com
+BRAVE_API_KEY=your_key_here
+```
+
+Without an API key the tool falls back to DuckDuckGo HTML scraping, which is rate-limited after a few queries. A single Serper free account is more than sufficient for occasional discovery runs.
+
+**Note on false positives**: web search results may include different people who share the author's name. Always review the sample titles/URLs before adding a venue.
 
 ---
 
@@ -93,6 +135,8 @@ Copy `.env.example` to `.env` and fill in at least one output:
 | `TELEGRAM_BOT_TOKEN` | One of these | Bot token from [@BotFather](https://t.me/BotFather) |
 | `TELEGRAM_CHAT_ID` | If using Telegram | Your chat/user ID (get it from [@userinfobot](https://t.me/userinfobot)) |
 | `READWISE_TOKEN` | One of these | Readwise API token from [readwise.io/access_token](https://readwise.io/access_token) |
+| `SERPER_API_KEY` | Optional | [Serper.dev](https://serper.dev) key for richer venue discovery |
+| `BRAVE_API_KEY` | Optional | [Brave Search API](https://api.search.brave.com) key for venue discovery |
 
 At least one of `TELEGRAM_BOT_TOKEN` or `READWISE_TOKEN` must be set. Both can be active simultaneously.
 
@@ -151,6 +195,17 @@ Options:
   --state PATH     Path to state.json    (default: ./state.json)
   --dry-run        Check for new articles without sending any notifications
   --verbose / -v   Enable DEBUG logging
+
+python discover.py AUTHOR [options]
+
+Options:
+  --limit N        Max new venues to return (default: 12)
+  --year N         How many years back to search (default: 1)
+  --no-rss-probe   Skip RSS feed probing (faster)
+  --add            Interactive: choose venues to add to authors.yaml
+  --json           Output results as JSON
+  --config PATH    Path to authors.yaml (default: ./authors.yaml)
+  --verbose / -v   Enable DEBUG logging
 ```
 
 ---
@@ -187,3 +242,4 @@ RSS is always preferred when available — it's faster and more reliable than HT
 - `pyyaml` — config parsing
 - `beautifulsoup4` — HTML scraping (falls back to regex if not installed)
 - `python-dotenv` — `.env` file loading (optional)
+
